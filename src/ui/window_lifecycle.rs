@@ -503,6 +503,14 @@ impl EntropyApp {
                 "Keep in menu bar",
                 "Cancel",
             ),
+            crate::i18n::Language::Chinese => (
+                "关闭 Entropy？",
+                "关闭应用后，文本扩展与后台功能将会停止",
+                "记住我的选择",
+                "关闭",
+                "保留在菜单栏",
+                "取消",
+            ),
         };
         #[cfg(all(not(target_os = "linux"), not(target_os = "macos")))]
         let (title, body, remember, close_label, tray_label, cancel_label) = match lang {
@@ -521,6 +529,14 @@ impl EntropyApp {
                 "Close",
                 "Minimize to tray",
                 "Cancel",
+            ),
+            crate::i18n::Language::Chinese => (
+                "关闭 Entropy？",
+                "关闭应用后，文本扩展与后台功能将会停止",
+                "记住我的选择",
+                "关闭",
+                "最小化到托盘",
+                "取消",
             ),
         };
 

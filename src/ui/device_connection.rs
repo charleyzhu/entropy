@@ -11,6 +11,8 @@ fn select_keyboard_title(lang: crate::i18n::Language, has_error: bool) -> &'stat
         (crate::i18n::Language::Russian, false) => "Выберите клавиатуру",
         (crate::i18n::Language::English, true) => "Could not open device",
         (crate::i18n::Language::English, false) => "Select keyboard",
+        (crate::i18n::Language::Chinese, true) => "无法打开设备",
+        (crate::i18n::Language::Chinese, false) => "选择键盘",
     }
 }
 
@@ -24,6 +26,8 @@ fn select_keyboard_hint(lang: crate::i18n::Language, has_error: bool) -> &'stati
             "Choose another detected device or reconnect the current one"
         }
         (crate::i18n::Language::English, false) => "Choose one of the detected devices",
+        (crate::i18n::Language::Chinese, true) => "请选择另一个已检测到的设备，或重新连接当前设备",
+        (crate::i18n::Language::Chinese, false) => "从已检测到的设备中选择一个",
     }
 }
 

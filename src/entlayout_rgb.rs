@@ -29,6 +29,7 @@ impl EntropyApp {
         anyhow::ensure!(self.entlayout_lighting_complete(), "{}", match self.app_settings.language {
             crate::i18n::Language::Russian => "Данные подсветки не подтверждены. Переподключите клавиатуру перед экспортом или импортом; полная резервная копия не создана.",
             crate::i18n::Language::English => "Lighting data is unconfirmed; reconnect the keyboard before export or import. No complete backup was created.",
+            crate::i18n::Language::Chinese => "灯效数据尚未确认；导出或导入前请重新连接键盘。未创建完整备份。",
         });
         Ok(())
     }

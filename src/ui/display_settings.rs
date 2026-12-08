@@ -217,9 +217,11 @@ fn pictogram_catalog(lang: crate::i18n::Language) -> &'static [CatalogIcon] {
     use std::sync::OnceLock;
     static ENGLISH: OnceLock<Vec<CatalogIcon>> = OnceLock::new();
     static RUSSIAN: OnceLock<Vec<CatalogIcon>> = OnceLock::new();
+    static CHINESE: OnceLock<Vec<CatalogIcon>> = OnceLock::new();
     let cache = match lang {
         crate::i18n::Language::English => &ENGLISH,
         crate::i18n::Language::Russian => &RUSSIAN,
+        crate::i18n::Language::Chinese => &CHINESE,
     };
     cache.get_or_init(|| build_pictogram_catalog(lang))
 }
@@ -229,9 +231,11 @@ fn pictogram_builtin_names(lang: crate::i18n::Language) -> &'static [String] {
     use std::sync::OnceLock;
     static ENGLISH: OnceLock<Vec<String>> = OnceLock::new();
     static RUSSIAN: OnceLock<Vec<String>> = OnceLock::new();
+    static CHINESE: OnceLock<Vec<String>> = OnceLock::new();
     let cache = match lang {
         crate::i18n::Language::English => &ENGLISH,
         crate::i18n::Language::Russian => &RUSSIAN,
+        crate::i18n::Language::Chinese => &CHINESE,
     };
     cache.get_or_init(|| {
         BUILTIN_PICTOGRAM_KEYS

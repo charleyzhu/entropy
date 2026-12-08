@@ -445,6 +445,13 @@ fn main() -> eframe::Result<()> {
                 egui::FontData::from_static(include_bytes!("../assets/NotoEmoji-Regular.ttf"))
                     .into(),
             );
+            // Simplified Chinese UI text. Subset to the characters the zh
+            // catalog uses, so the fallback stays small; see i18n/README.md.
+            fonts.font_data.insert(
+                "noto_sans_sc".to_owned(),
+                egui::FontData::from_static(include_bytes!("../assets/NotoSansSC-Regular.otf"))
+                    .into(),
+            );
             for (name, data) in [
                 (
                     "clock_ubuntu_sans",
@@ -494,6 +501,9 @@ fn main() -> eframe::Result<()> {
             prop.insert(0, "roboto".to_owned());
             prop.push("dejavu".to_owned());
             prop.push("noto_symbols".to_owned());
+            // Before the emoji face: Chinese punctuation such as 。 and ，
+            // should come from the CJK font, not a symbol fallback.
+            prop.push("noto_sans_sc".to_owned());
             prop.push("noto_emoji".to_owned());
             let mono = fonts
                 .families
@@ -501,6 +511,7 @@ fn main() -> eframe::Result<()> {
                 .or_default();
             mono.push("dejavu".to_owned());
             mono.push("noto_symbols".to_owned());
+            mono.push("noto_sans_sc".to_owned());
             mono.push("noto_emoji".to_owned());
             fonts.families.insert(
                 egui::FontFamily::Name("emoji_preview".into()),

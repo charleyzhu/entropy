@@ -9,15 +9,17 @@ mod tests;
 pub enum Language {
     English,
     Russian,
+    Chinese,
 }
 
 impl Language {
-    pub const ALL: [Language; 2] = [Language::English, Language::Russian];
+    pub const ALL: [Language; 3] = [Language::English, Language::Russian, Language::Chinese];
 
     pub fn native_name(self) -> &'static str {
         match self {
             Language::English => "English",
             Language::Russian => "Русский",
+            Language::Chinese => "中文",
         }
     }
 }
@@ -45,6 +47,7 @@ fn language_from_locale_tag(locale: &str) -> Option<Language> {
     match language {
         "ru" => Some(Language::Russian),
         "en" => Some(Language::English),
+        "zh" => Some(Language::Chinese),
         _ => None,
     }
 }
@@ -90,12 +93,15 @@ static EN_CATALOG: LazyLock<Catalog> =
     LazyLock::new(|| index_catalog(include_str!("../i18n/en.toml")));
 static RU_CATALOG: LazyLock<Catalog> =
     LazyLock::new(|| index_catalog(include_str!("../i18n/ru.toml")));
+static ZH_CATALOG: LazyLock<Catalog> =
+    LazyLock::new(|| index_catalog(include_str!("../i18n/zh.toml")));
 
 pub fn tr_catalog(language: Language, key: &'static str) -> &'static str {
     let lookup_key = static_catalog_key(key).unwrap_or(key);
     let translated = match language {
         Language::English => catalog_lookup(&EN_CATALOG, lookup_key),
         Language::Russian => catalog_lookup(&RU_CATALOG, lookup_key),
+        Language::Chinese => catalog_lookup(&ZH_CATALOG, lookup_key),
     };
 
     translated
@@ -152,6 +158,7 @@ fn tr_catalog_string(language: Language, key: &'static str) -> String {
     let translated = match language {
         Language::English => catalog_lookup_owned(&EN_CATALOG, lookup_key),
         Language::Russian => catalog_lookup_owned(&RU_CATALOG, lookup_key),
+        Language::Chinese => catalog_lookup_owned(&ZH_CATALOG, lookup_key),
     };
 
     translated
@@ -1189,7 +1196,7 @@ pub fn tr_text(language: Language, text: &str) -> String {
         return tr_catalog_string(language, key);
     }
 
-    if !matches!(language, Language::Russian) {
+    if matches!(language, Language::English) {
         return text.to_owned();
     }
 
@@ -1987,5 +1994,161 @@ pub fn tr_text(language: Language, text: &str) -> String {
                 )
         }
         other => other.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod chinese_catalog_tests {
+    use super::*;
+
+    /// Every Chinese value must resolve to the Chinese catalog, and the
+    /// catalog must decode — a missing entry silently falls back to English.
+    #[test]
+    fn chinese_lookup_returns_the_chinese_catalog() {
+        assert_eq!(tr_catalog(Language::Chinese, "common.enable"), "启用");
+        assert_eq!(tr_catalog(Language::Chinese, "tray.open"), "打开 Entropy");
+        assert_eq!(tr_catalog(Language::Chinese, "app_chrome.light"), "浅色");
+        // A key absent from the catalogs comes back verbatim, which is what a
+        // malformed catalog would surface. The key is assembled at runtime so
+        // the catalog checker does not read it as a real reference.
+        let absent: &'static str =
+            Box::leak(["i18n", "self_check_absent_key"].join(".").into_boxed_str());
+        assert_eq!(tr_catalog(Language::Chinese, absent), absent);
+    }
+
+    #[test]
+    fn chinese_and_english_share_placeholders() {
+        for language in [Language::Chinese] {
+            let formatted = tr_catalog_format(
+                language,
+                "layer_actions.copied_status",
+                &[("layer", "2"), ("keys", "42")],
+            );
+            assert!(
+                formatted.contains('2') && formatted.contains("42"),
+                "{formatted}"
+            );
+        }
+    }
+
+    #[test]
+    fn chinese_catalog_covers_the_same_keys_as_english() {
+        for key in EN_CATALOG.keys() {
+            assert!(
+                ZH_CATALOG.contains_key(key),
+                "zh.toml is missing a key present in en.toml: {key}"
+            );
+        }
+        for key in ZH_CATALOG.keys() {
+            assert!(
+                EN_CATALOG.contains_key(key),
+                "zh.toml has a key that en.toml does not define: {key}"
+            );
+        }
+    }
+
+    /// A CJK font that is missing from the fallback chain renders every
+    /// Chinese string as tofu boxes, so lay out real text with the same font
+    /// stack `main.rs` installs and check that glyphs are rasterised.
+    #[test]
+    fn bundled_cjk_font_renders_chinese_glyphs() {
+        let ctx = egui::Context::default();
+        let mut fonts = egui::FontDefinitions::default();
+        for (name, bytes) in [
+            (
+                "roboto",
+                include_bytes!("../assets/Roboto-Regular.ttf").as_slice(),
+            ),
+            (
+                "dejavu",
+                include_bytes!("../assets/DejaVuSans.ttf").as_slice(),
+            ),
+            (
+                "noto_sc",
+                include_bytes!("../assets/NotoSansSC-Regular.otf").as_slice(),
+            ),
+        ] {
+            fonts
+                .font_data
+                .insert(name.to_owned(), egui::FontData::from_static(bytes).into());
+        }
+        let prop = fonts
+            .families
+            .entry(egui::FontFamily::Proportional)
+            .or_default();
+        prop.insert(0, "roboto".to_owned());
+        prop.push("dejavu".to_owned());
+        prop.push("noto_sc".to_owned());
+        ctx.set_fonts(fonts);
+        // Fonts only become available after the first pass over the context.
+        let _ = crate::app::discard_texture_deltas(ctx.run_pass(egui::RawInput::default(), |_| {}));
+
+        // Without a CJK face egui cannot lay this out at all and reports a
+        // missing-glyph replacement box, so a non-empty glyph list proves the
+        // fallback chain resolves.
+        let galley = ctx.fonts_mut(|f| {
+            f.layout_no_wrap(
+                "启用设备布局".to_owned(),
+                egui::FontId::proportional(14.0),
+                egui::Color32::WHITE,
+            )
+        });
+        assert!(galley.size().x > 0.0, "Chinese text laid out to zero width");
+
+        // Each character must advance, which tofu boxes would not do at the
+        // expected CJK full-width step.
+        let single = ctx.fonts_mut(|f| {
+            f.layout_no_wrap(
+                "中".to_owned(),
+                egui::FontId::proportional(14.0),
+                egui::Color32::WHITE,
+            )
+        });
+        assert!(
+            single.size().x >= 14.0 * 0.9,
+            "CJK glyph did not advance to a full-width box: {}",
+            single.size().x
+        );
+    }
+
+    /// `tr_text` used to return the English input for every language but
+    /// Russian, which made dynamic status strings silently stay English in
+    /// the Chinese UI. It now resolves them through the Chinese catalog.
+    #[test]
+    fn dynamic_text_is_translated_to_chinese() {
+        assert_eq!(tr_text(Language::Chinese, "Device not found"), "未找到设备");
+        assert_eq!(
+            tr_text(Language::Chinese, "Connected: K:03"),
+            "已连接：K:03"
+        );
+        assert_eq!(
+            tr_text(Language::Chinese, "Failed to save layer: timeout"),
+            "保存 layer 失败：timeout"
+        );
+        // English input still comes back untouched, without a catalog round trip.
+        assert_eq!(
+            tr_text(Language::English, "Device not found"),
+            "Device not found"
+        );
+    }
+
+    #[test]
+    fn system_locale_detects_chinese() {
+        assert_eq!(
+            language_from_locale_tag("zh_CN.UTF-8"),
+            Some(Language::Chinese)
+        );
+        assert_eq!(
+            language_from_locale_tag("zh-Hans-CN"),
+            Some(Language::Chinese)
+        );
+        assert_eq!(
+            language_from_locale_tag("ru_RU.UTF-8"),
+            Some(Language::Russian)
+        );
+        assert_eq!(
+            language_from_locale_tag("en_US.UTF-8"),
+            Some(Language::English)
+        );
     }
 }

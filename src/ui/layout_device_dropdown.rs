@@ -26,6 +26,7 @@ fn entlayout_import_label(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Импорт раскладки",
         crate::i18n::Language::English => "Import layout",
+        crate::i18n::Language::Chinese => "导入布局",
     }
 }
 
@@ -33,6 +34,7 @@ fn entlayout_export_label(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Экспорт раскладки",
         crate::i18n::Language::English => "Export layout",
+        crate::i18n::Language::Chinese => "导出布局",
     }
 }
 
@@ -40,6 +42,7 @@ fn layout_image_export_label(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Экспорт картинки",
         crate::i18n::Language::English => "Export image",
+        crate::i18n::Language::Chinese => "导出图片",
     }
 }
 
@@ -47,6 +50,7 @@ fn about_device_label(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Об устройстве",
         crate::i18n::Language::English => "About device",
+        crate::i18n::Language::Chinese => "关于设备",
     }
 }
 

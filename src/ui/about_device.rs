@@ -6,6 +6,8 @@ fn yes_no(lang: crate::i18n::Language, value: bool) -> &'static str {
         (crate::i18n::Language::Russian, false) => "нет",
         (crate::i18n::Language::English, true) => "yes",
         (crate::i18n::Language::English, false) => "no",
+        (crate::i18n::Language::Chinese, true) => "是",
+        (crate::i18n::Language::Chinese, false) => "否",
     }
 }
 
@@ -23,6 +25,7 @@ fn about_title(lang: crate::i18n::Language, product: &str) -> String {
     match lang {
         crate::i18n::Language::Russian => format!("Об устройстве {product}"),
         crate::i18n::Language::English => format!("About {product}"),
+        crate::i18n::Language::Chinese => format!("关于 {product}"),
     }
 }
 
@@ -30,6 +33,7 @@ fn about_empty_title(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Нет данных об устройстве",
         crate::i18n::Language::English => "No device information",
+        crate::i18n::Language::Chinese => "没有设备信息",
     }
 }
 
@@ -37,6 +41,7 @@ fn about_empty_detail(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Подключите клавиатуру, чтобы открыть About Device",
         crate::i18n::Language::English => "Connect a keyboard to open About Device",
+        crate::i18n::Language::Chinese => "连接键盘以打开“关于设备”",
     }
 }
 
@@ -44,6 +49,7 @@ fn about_entropy_title(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Об Entropy",
         crate::i18n::Language::English => "About Entropy",
+        crate::i18n::Language::Chinese => "关于 Entropy",
     }
 }
 
@@ -51,6 +57,7 @@ fn about_entropy_description(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Версия приложения и обновления для вашей ОС",
         crate::i18n::Language::English => "Application version and updates for your OS",
+        crate::i18n::Language::Chinese => "此操作系统上的应用版本与更新",
     }
 }
 
@@ -58,6 +65,7 @@ fn device_about_description(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Информация от выбранной подключенной клавиатуры",
         crate::i18n::Language::English => "Information reported by the selected connected keyboard",
+        crate::i18n::Language::Chinese => "所选已连接键盘上报的信息",
     }
 }
 
@@ -72,23 +80,22 @@ fn localized_row(
     lang: crate::i18n::Language,
     ru_label: &'static str,
     en_label: &'static str,
+    zh_label: &'static str,
     ru_tooltip: &'static str,
     en_tooltip: &'static str,
+    zh_tooltip: &'static str,
     value: impl Into<String>,
 ) -> AboutRow {
-    match lang {
-        crate::i18n::Language::Russian => AboutRow {
-            label: ru_label,
-            tooltip: ru_tooltip,
-            value: value.into(),
-            monospace: false,
-        },
-        crate::i18n::Language::English => AboutRow {
-            label: en_label,
-            tooltip: en_tooltip,
-            value: value.into(),
-            monospace: false,
-        },
+    let (label, tooltip) = match lang {
+        crate::i18n::Language::Russian => (ru_label, ru_tooltip),
+        crate::i18n::Language::English => (en_label, en_tooltip),
+        crate::i18n::Language::Chinese => (zh_label, zh_tooltip),
+    };
+    AboutRow {
+        label,
+        tooltip,
+        value: value.into(),
+        monospace: false,
     }
 }
 
@@ -96,11 +103,15 @@ fn localized_monospace_row(
     lang: crate::i18n::Language,
     ru_label: &'static str,
     en_label: &'static str,
+    zh_label: &'static str,
     ru_tooltip: &'static str,
     en_tooltip: &'static str,
+    zh_tooltip: &'static str,
     value: impl Into<String>,
 ) -> AboutRow {
-    let mut row = localized_row(lang, ru_label, en_label, ru_tooltip, en_tooltip, value);
+    let mut row = localized_row(
+        lang, ru_label, en_label, zh_label, ru_tooltip, en_tooltip, zh_tooltip, value,
+    );
     row.monospace = true;
     row
 }
@@ -109,6 +120,7 @@ fn not_reported(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "не сообщается",
         crate::i18n::Language::English => "not reported",
+        crate::i18n::Language::Chinese => "未上报",
     }
 }
 
@@ -116,6 +128,7 @@ fn bytes_label(lang: crate::i18n::Language, bytes: u16) -> String {
     match lang {
         crate::i18n::Language::Russian => format!("{bytes} байт"),
         crate::i18n::Language::English => format!("{bytes} bytes"),
+        crate::i18n::Language::Chinese => format!("{bytes} 字节"),
     }
 }
 
@@ -130,6 +143,7 @@ fn macro_ext_keycodes_status(lang: crate::i18n::Language, info: &DeviceAboutInfo
                 "нет, отключено для RMK macro compatibility".to_owned()
             }
             crate::i18n::Language::English => "no, disabled for RMK macro compatibility".to_owned(),
+            crate::i18n::Language::Chinese => "否，为 RMK 宏兼容性而已禁用".to_owned(),
         },
         None => yes_no(lang, false).to_owned(),
     }
@@ -153,6 +167,7 @@ fn firmware_update_rows(
             FirmwareUpdateCheckState::Checking { .. } => match lang {
                 crate::i18n::Language::Russian => "проверяется".to_owned(),
                 crate::i18n::Language::English => "checking".to_owned(),
+                crate::i18n::Language::Chinese => "检查中".to_owned(),
             },
             _ => not_reported(lang).to_owned(),
         }
@@ -163,16 +178,19 @@ fn firmware_update_rows(
         match lang {
             crate::i18n::Language::Russian => "не проверялось".to_owned(),
             crate::i18n::Language::English => "not checked".to_owned(),
+            crate::i18n::Language::Chinese => "未检查".to_owned(),
         }
     } else {
         match state {
             FirmwareUpdateCheckState::Unsupported => match lang {
                 crate::i18n::Language::Russian => "не поддерживается".to_owned(),
                 crate::i18n::Language::English => "not supported".to_owned(),
+                crate::i18n::Language::Chinese => "不支持".to_owned(),
             },
             FirmwareUpdateCheckState::Checking { .. } => match lang {
                 crate::i18n::Language::Russian => "проверяем GitHub Releases".to_owned(),
                 crate::i18n::Language::English => "checking GitHub Releases".to_owned(),
+                crate::i18n::Language::Chinese => "正在检查 GitHub Releases".to_owned(),
             },
             FirmwareUpdateCheckState::Ready { result, .. } => match result.relation {
                 VersionRelation::UpdateAvailable
@@ -181,6 +199,7 @@ fn firmware_update_rows(
                     let migration = match lang {
                         crate::i18n::Language::Russian => "доступен переход на QMK/Vial",
                         crate::i18n::Language::English => "QMK/Vial migration available",
+                        crate::i18n::Language::Chinese => "可迁移到 QMK/Vial",
                     };
                     format!("{migration}. {}", backup_before_update(lang))
                 }
@@ -189,16 +208,19 @@ fn firmware_update_rows(
                     match lang {
                         crate::i18n::Language::Russian => "доступно обновление",
                         crate::i18n::Language::English => "update available",
+                        crate::i18n::Language::Chinese => "有可用更新",
                     },
                     backup_before_update(lang)
                 ),
                 VersionRelation::UpToDate => match lang {
                     crate::i18n::Language::Russian => "актуальная версия".to_owned(),
                     crate::i18n::Language::English => "up to date".to_owned(),
+                    crate::i18n::Language::Chinese => "已是最新".to_owned(),
                 },
                 VersionRelation::Unknown => match lang {
                     crate::i18n::Language::Russian => "не удалось сравнить сборки".to_owned(),
                     crate::i18n::Language::English => "could not compare builds".to_owned(),
+                    crate::i18n::Language::Chinese => "无法比较构建".to_owned(),
                 },
                 VersionRelation::DevelopmentBuild => match lang {
                     crate::i18n::Language::Russian => {
@@ -207,15 +229,20 @@ fn firmware_update_rows(
                     crate::i18n::Language::English => {
                         "installed firmware is newer than published".to_owned()
                     }
+                    crate::i18n::Language::Chinese => {
+                        "已安装的固件比已发布的更新".to_owned()
+                    }
                 },
             },
             FirmwareUpdateCheckState::Unavailable { .. } => match lang {
                 crate::i18n::Language::Russian => "опубликованный пакет не найден".to_owned(),
                 crate::i18n::Language::English => "published package not found".to_owned(),
+                crate::i18n::Language::Chinese => "未找到已发布的包".to_owned(),
             },
             FirmwareUpdateCheckState::Failed { error, .. } => match lang {
                 crate::i18n::Language::Russian => format!("ошибка: {error}"),
                 crate::i18n::Language::English => format!("error: {error}"),
+                crate::i18n::Language::Chinese => format!("错误：{error}"),
             },
         }
     };
@@ -225,6 +252,7 @@ fn firmware_update_rows(
             FirmwareUpdateCheckState::Unavailable { .. } => match lang {
                 crate::i18n::Language::Russian => "не опубликован".to_owned(),
                 crate::i18n::Language::English => "not published".to_owned(),
+                crate::i18n::Language::Chinese => "未发布".to_owned(),
             },
             _ => not_reported(lang).to_owned(),
         }
@@ -237,24 +265,30 @@ fn firmware_update_rows(
             lang,
             "Последняя прошивка",
             "Latest firmware",
+            "最新固件",
             "Новая стабильная версия прошивки с пакетом именно для этого устройства",
             "Newest stable firmware release containing a package for this exact device",
+            "包含此设备专用固件包的最新稳定版本",
             latest,
         ),
         localized_row(
             lang,
             "Статус прошивки",
             "Firmware status",
+            "固件状态",
             "Результат автоматической проверки обновления прошивки",
             "Automatic firmware update check result",
+            "固件更新自动检查结果",
             status,
         ),
         localized_row(
             lang,
             "Пакет прошивки",
             "Firmware package",
+            "固件包",
             "Архив GitHub Release для модели и топологии устройства",
             "GitHub Release archive for this device model and topology",
+            "适用于此设备型号与拓扑的 GitHub Release 归档",
             asset,
         ),
     ]
@@ -270,24 +304,30 @@ fn protocol_rows(lang: crate::i18n::Language, info: &DeviceAboutInfo) -> Vec<Abo
                 lang,
                 "VIA protocol",
                 "VIA protocol",
+                "VIA 协议",
                 "Версия VIA protocol",
                 "VIA protocol version",
+                "VIA 协议版本",
                 info.via_protocol.to_string(),
             ),
             localized_row(
                 lang,
                 "Vial protocol",
                 "Vial protocol",
+                "Vial 协议",
                 "Версия Vial protocol",
                 "Vial protocol version",
+                "Vial 协议版本",
                 info.vial_protocol.to_string(),
             ),
             localized_monospace_row(
                 lang,
                 "Vial keyboard ID",
                 "Vial keyboard ID",
+                "Vial 键盘 ID",
                 "Идентификатор клавиатуры Vial",
                 "Vial keyboard identifier",
+                "Vial 键盘标识符",
                 keyboard_id,
             ),
         ];
@@ -299,24 +339,30 @@ fn protocol_rows(lang: crate::i18n::Language, info: &DeviceAboutInfo) -> Vec<Abo
             lang,
             "Протокол",
             "Protocol",
+            "协议",
             "Протокол RMK для настройки платы и его версия",
             "RMK's protocol for configuring the board, and its version",
+            "RMK 用于配置主板的协议及其版本",
             format!("Rynk {}.{}", version.major, version.minor),
         ),
         localized_row(
             lang,
             "Ревизия Ergohaven",
             "Ergohaven revision",
+            "Ergohaven 修订版",
             "Ревизия команд Ergohaven в прошивке",
             "Revision of the Ergohaven commands in the firmware",
+            "固件中 Ergohaven 命令的修订版",
             rynk.revision.to_string(),
         ),
         localized_monospace_row(
             lang,
             "ID клавиатуры",
             "Keyboard ID",
+            "键盘 ID",
             "keyboard_uid из GetErgohavenInfo: те же 8 байт, что Vial keyboard ID",
             "keyboard_uid from GetErgohavenInfo: the same 8 bytes as Vial's keyboard ID",
+            "来自 GetErgohavenInfo 的 keyboard_uid：与 Vial 键盘 ID 相同的 8 个字节",
             keyboard_id,
         ),
     ]
@@ -351,40 +397,50 @@ fn rynk_capability_rows(lang: crate::i18n::Language, rynk: RynkAboutInfo) -> Vec
             lang,
             "Universal Symbols",
             "Universal Symbols",
+            "通用符号",
             "Прошивка понимает Universal Symbols и русские буквы среди них",
             "The firmware understands Universal Symbols, and the Russian letters among them",
+            "固件支持通用符号以及其中的俄语字母",
             symbols,
         ),
         localized_row(
             lang,
             "Данные от компьютера",
             "Host data",
+            "主机数据",
             "Что прошивка берёт от Entropy: время, медиа, раскладку",
             "What the firmware takes from Entropy: the time, media, the keyboard layout",
+            "固件从 Entropy 获取的内容：时间、媒体、键盘布局",
             host,
         ),
         localized_row(
             lang,
             "Заряд обеих половинок",
             "Battery of both halves",
+            "两半的电量",
             "Прошивка сообщает заряд каждой половинки",
             "The firmware reports the battery of each half",
+            "固件会上报每一半的电量",
             yes_no(lang, has(caps::BATTERY_HALVES)),
         ),
         localized_row(
             lang,
             "Layout options",
             "Layout options",
+            "布局选项",
             "Прошивка читает и меняет layout options",
             "The firmware reads and changes layout options",
+            "固件可读取并更改布局选项",
             yes_no(lang, has(caps::LAYOUT_OPTIONS)),
         ),
         localized_row(
             lang,
             "Отложенная запись",
             "Staged writes",
+            "分段写入",
             "Раскладка и макросы доходят до flash после ответа, Entropy ждёт, пока запишутся",
             "Keymap and macro writes reach flash after the reply, and Entropy waits for them",
+            "键位表与宏的写入在应答后才落盘，Entropy 会等待其完成",
             yes_no(lang, has(caps::STAGED_WRITES)),
         ),
     ]
@@ -410,14 +466,17 @@ fn device_about_rows(
             lang,
             "Производитель",
             "Manufacturer",
+            "制造商",
             "Производитель из HID или метаданных прошивки",
             "Manufacturer from HID or firmware metadata",
+            "来自 HID 或固件元数据的制造商",
             text_or_unknown(&info.manufacturer),
         ),
         localized_row(
             lang,
             "Устройство",
             "Product",
+            "设备",
             if info.definition_product_name.is_some() {
                 "Модель из дескриптора прошивки"
             } else {
@@ -427,6 +486,11 @@ fn device_about_rows(
                 "Model from the firmware board definition"
             } else {
                 "USB product string"
+            },
+            if info.definition_product_name.is_some() {
+                "来自固件板级定义的型号"
+            } else {
+                "USB 产品字符串"
             },
             text_or_unknown(crate::device::product_display_name(
                 info.vendor_id,
@@ -439,16 +503,20 @@ fn device_about_rows(
                 lang,
                 "Версия прошивки",
                 "Firmware version",
+                "固件版本",
                 "Версия, которую плата сообщает в GetErgohavenInfo",
                 "The version the board reports in GetErgohavenInfo",
+                "主板在 GetErgohavenInfo 中上报的版本",
                 firmware_version,
             ),
             None => localized_row(
                 lang,
                 "Версия прошивки",
                 "Firmware version",
+                "固件版本",
                 "Runtime VIA id_firmware_version, fallback на Vial JSON metadata",
                 "Runtime VIA id_firmware_version, fallback from Vial JSON metadata",
+                "运行时读取 VIA id_firmware_version，回退到 Vial JSON 元数据",
                 firmware_version,
             ),
         },
@@ -456,24 +524,30 @@ fn device_about_rows(
             lang,
             "VID",
             "VID",
+            "VID",
             "USB vendor ID",
             "USB vendor ID",
+            "USB 厂商 ID",
             format!("{:04X}", info.vendor_id),
         ),
         localized_monospace_row(
             lang,
             "PID",
             "PID",
+            "PID",
             "USB product ID",
             "USB product ID",
+            "USB 产品 ID",
             format!("{:04X}", info.product_id),
         ),
         localized_monospace_row(
             lang,
             "Путь устройства",
             "Device path",
+            "设备路径",
             "Текущий HID path выбранной клавиатуры",
             "Current HID path of the selected keyboard",
+            "所选键盘当前的 HID 路径",
             text_or_unknown(&info.path),
         ),
     ];
@@ -483,84 +557,105 @@ fn device_about_rows(
             lang,
             "Macro entries",
             "Macro entries",
+            "宏条目",
             "Количество macro слотов",
             "Number of macro slots",
+            "宏槽位数量",
             info.macro_entries.to_string(),
         ),
         localized_row(
             lang,
             "Macro memory",
             "Macro memory",
+            "宏内存",
             "Память, доступная для macro",
             "Memory available for macros",
+            "宏可用的内存",
             macro_memory,
         ),
         localized_row(
             lang,
             "Macro delays",
             "Macro delays",
+            "宏延迟",
             "Поддержка задержек в macro",
             "Macro delay support",
+            "宏延迟支持",
             yes_no(lang, info.supports_macro_delays),
         ),
         localized_row(
             lang,
             "2-byte macro keycodes",
             "2-byte macro keycodes",
+            "2 字节宏键码",
             "Поддержка complex macro keycodes",
             "Complex macro keycode support",
+            "复杂宏键码支持",
             macro_ext_keycodes_status(lang, info),
         ),
         localized_row(
             lang,
             "Tap Dance",
             "Tap Dance",
+            "Tap Dance",
             "Количество Tap Dance слотов",
             "Number of Tap Dance slots",
+            "Tap Dance 槽位数量",
             info.tap_dance_entries.to_string(),
         ),
         localized_row(
             lang,
             "Combos",
             "Combos",
+            "组合键",
             "Количество Combo слотов",
             "Number of Combo slots",
+            "组合键槽位数量",
             info.combo_entries.to_string(),
         ),
         localized_row(
             lang,
             "Key Overrides",
             "Key Overrides",
+            "按键重定义",
             "Количество Key Override слотов",
             "Number of Key Override slots",
+            "按键重定义槽位数量",
             info.key_override_entries.to_string(),
         ),
         localized_row(
             lang,
             "Alt Repeat",
             "Alt Repeat",
+            "Alt Repeat",
             "Количество Alt Repeat слотов",
             "Number of Alt Repeat slots",
+            "Alt Repeat 槽位数量",
             info.alt_repeat_entries.to_string(),
         ),
         localized_row(
             lang,
             "Caps Word",
             "Caps Word",
+            "Caps Word",
             "Поддержка Caps Word",
             "Caps Word support",
+            "Caps Word 支持",
             yes_no(lang, info.caps_word),
         ),
         localized_row(
             lang,
             "Layer Lock",
             "Layer Lock",
+            "层锁定",
             "Поддержка Layer Lock",
             "Layer Lock support",
+            "层锁定支持",
             yes_no(lang, info.layer_lock),
         ),
         localized_row(
             lang,
+            "QMK Settings",
             "QMK Settings",
             "QMK Settings",
             if info.rynk.is_some() {
@@ -572,6 +667,11 @@ fn device_about_rows(
                 "Settings by QSID over Rynk GetSetting"
             } else {
                 "Vial QMK Settings support"
+            },
+            if info.rynk.is_some() {
+                "通过 Rynk GetSetting 按 QSID 读写设置"
+            } else {
+                "Vial QMK 设置支持"
             },
             yes_no(lang, info.qmk_settings),
         ),
@@ -608,6 +708,8 @@ fn device_about_rows(
                 lang,
                 "Заряд левой половинки",
                 "Left half battery",
+                "左半边电量",
+                left,
                 left,
                 left,
                 battery_percent_text(lang, battery.left),
@@ -619,6 +721,8 @@ fn device_about_rows(
                 lang,
                 "Заряд правой половинки",
                 "Right half battery",
+                "右半边电量",
+                right,
                 right,
                 right,
                 battery_percent_text(lang, battery.right),
@@ -638,48 +742,60 @@ fn about_entropy_update_rows(
             lang,
             "Приложение",
             "Application",
+            "应用",
             "Название программы",
             "Application name",
+            "应用名称",
             "Entropy",
         ),
         localized_monospace_row(
             lang,
             "Версия",
             "Version",
+            "版本",
             "Версия из Cargo package metadata",
             "Version from Cargo package metadata",
+            "来自 Cargo 包元数据的版本",
             crate::app::current_build_label(),
         ),
         localized_row(
             lang,
             "Платформа",
             "Platform",
+            "平台",
             "ОС и архитектура текущей сборки",
             "OS and architecture of this build",
+            "此构建的操作系统与架构",
             update_platform_text(update_check),
         ),
         localized_monospace_row(
             lang,
             "Последняя версия",
             "Latest version",
+            "最新版本",
             "Последняя доступная версия для выбранного канала обновлений",
             "Latest available version on the selected update track",
+            "所选更新通道上的最新可用版本",
             latest_release_text(lang, update_check),
         ),
         localized_row(
             lang,
             "Статус обновления",
             "Update status",
+            "更新状态",
             "Результат проверки обновлений",
             "Update check result",
+            "更新检查结果",
             update_status_text(lang, update_check),
         ),
         localized_row(
             lang,
             "Файл обновления",
             "Update file",
+            "更新文件",
             "Подходящий файл обновления для этой ОС",
             "Update download selected for this OS",
+            "为此操作系统选择的更新下载",
             update_asset_text(lang, update_check),
         ),
     ]
@@ -698,6 +814,7 @@ fn latest_release_text(lang: crate::i18n::Language, update_check: &UpdateCheckSt
         UpdateCheckState::Checking { .. } => match lang {
             crate::i18n::Language::Russian => "проверяется".to_owned(),
             crate::i18n::Language::English => "checking".to_owned(),
+            crate::i18n::Language::Chinese => "检查中".to_owned(),
         },
         _ => not_reported(lang).to_owned(),
     }
@@ -708,32 +825,39 @@ fn update_status_text(lang: crate::i18n::Language, update_check: &UpdateCheckSta
         UpdateCheckState::Idle => match lang {
             crate::i18n::Language::Russian => "не проверялось".to_owned(),
             crate::i18n::Language::English => "not checked".to_owned(),
+            crate::i18n::Language::Chinese => "未检查".to_owned(),
         },
         UpdateCheckState::Checking { .. } => match lang {
             crate::i18n::Language::Russian => "проверяем GitHub".to_owned(),
             crate::i18n::Language::English => "checking GitHub".to_owned(),
+            crate::i18n::Language::Chinese => "正在检查 GitHub".to_owned(),
         },
         UpdateCheckState::Ready(result) => match result.relation {
             VersionRelation::UpdateAvailable => match lang {
                 crate::i18n::Language::Russian => "доступно обновление".to_owned(),
                 crate::i18n::Language::English => "update available".to_owned(),
+                crate::i18n::Language::Chinese => "有可用更新".to_owned(),
             },
             VersionRelation::UpToDate => match lang {
                 crate::i18n::Language::Russian => "актуальная версия".to_owned(),
                 crate::i18n::Language::English => "up to date".to_owned(),
+                crate::i18n::Language::Chinese => "已是最新".to_owned(),
             },
             VersionRelation::Unknown => match lang {
                 crate::i18n::Language::Russian => "не удалось сравнить сборки".to_owned(),
                 crate::i18n::Language::English => "could not compare builds".to_owned(),
+                crate::i18n::Language::Chinese => "无法比较构建".to_owned(),
             },
             VersionRelation::DevelopmentBuild => match lang {
                 crate::i18n::Language::Russian => "сборка для разработки".to_owned(),
                 crate::i18n::Language::English => "development build".to_owned(),
+                crate::i18n::Language::Chinese => "开发构建".to_owned(),
             },
         },
         UpdateCheckState::Failed(error) => match lang {
             crate::i18n::Language::Russian => format!("ошибка: {error}"),
             crate::i18n::Language::English => format!("error: {error}"),
+            crate::i18n::Language::Chinese => format!("错误：{error}"),
         },
     }
 }
@@ -745,10 +869,12 @@ fn update_asset_text(lang: crate::i18n::Language, update_check: &UpdateCheckStat
             UpdateAssetState::MetadataUnavailable => match lang {
                 crate::i18n::Language::Russian => "данные о файле недоступны".to_owned(),
                 crate::i18n::Language::English => "file metadata unavailable".to_owned(),
+                crate::i18n::Language::Chinese => "文件元数据不可用".to_owned(),
             },
             UpdateAssetState::MissingForPlatform => match lang {
                 crate::i18n::Language::Russian => "нет файла для этой ОС".to_owned(),
                 crate::i18n::Language::English => "no file for this OS".to_owned(),
+                crate::i18n::Language::Chinese => "此操作系统没有对应文件".to_owned(),
             },
         },
         _ => not_reported(lang).to_owned(),
@@ -761,6 +887,8 @@ fn check_updates_label(lang: crate::i18n::Language, checking: bool) -> &'static 
         (crate::i18n::Language::Russian, false) => "Проверить",
         (crate::i18n::Language::English, true) => "Checking...",
         (crate::i18n::Language::English, false) => "Check",
+        (crate::i18n::Language::Chinese, true) => "检查中…",
+        (crate::i18n::Language::Chinese, false) => "检查",
     }
 }
 
@@ -768,6 +896,7 @@ fn download_update_label(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Скачать",
         crate::i18n::Language::English => "Download",
+        crate::i18n::Language::Chinese => "下载",
     }
 }
 
@@ -777,6 +906,9 @@ fn backup_before_update(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => {
             "Перед прошивкой экспортируйте раскладку (.entlayout): новая прошивка может очистить память клавиатуры"
+        }
+        crate::i18n::Language::Chinese => {
+            "刷写前请先导出布局（.entlayout）：新固件可能会清空键盘存储"
         }
         crate::i18n::Language::English => {
             "Export your layout (.entlayout) before flashing: the new firmware may clear the keyboard's storage"
@@ -788,6 +920,7 @@ fn changelog_label(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Changelog",
         crate::i18n::Language::English => "Changelog",
+        crate::i18n::Language::Chinese => "更新日志",
     }
 }
 
@@ -795,6 +928,7 @@ fn changelog_tooltip(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Открывает changelog релиза на GitHub",
         crate::i18n::Language::English => "Opens the GitHub release changelog",
+        crate::i18n::Language::Chinese => "在 GitHub 上打开该版本的更新日志",
     }
 }
 
@@ -802,6 +936,7 @@ fn browser_open_failed(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Не удалось открыть ссылку в браузере",
         crate::i18n::Language::English => "Failed to open link in the browser",
+        crate::i18n::Language::Chinese => "无法在浏览器中打开链接",
     }
 }
 
@@ -1006,10 +1141,12 @@ impl EntropyApp {
                 let development_label = match lang {
                     crate::i18n::Language::Russian => "Обновления для разработчиков (rynk)",
                     crate::i18n::Language::English => "Development updates (rynk)",
+                    crate::i18n::Language::Chinese => "开发者更新（rynk）",
                 };
                 let development_help = match lang {
                     crate::i18n::Language::Russian => "Выключено: официальные релизы. Включено: последние опубликованные успешные сборки rynk, которые могут быть нестабильны. Публикуются вручную, не после каждого коммита. Для скачивания нужен вход в GitHub. Проверки кешируются на минуту.",
                     crate::i18n::Language::English => "Off: official releases. On: latest published successful rynk builds, which may be unstable. Published manually, not after every commit. Downloads require signing in to GitHub. Checks are cached for one minute.",
+                    crate::i18n::Language::Chinese => "关闭：官方发布版。开启：最新发布的 rynk 成功构建，可能不稳定。手动发布，而非每次提交都发布。下载需要登录 GitHub。检查结果缓存一分钟。",
                 };
                 if ui.checkbox(&mut self.app_settings.development_updates, development_label)
                     .on_hover_text(development_help).changed()
@@ -1110,6 +1247,7 @@ impl EntropyApp {
                                     match lang {
                                         crate::i18n::Language::Russian => "О сборке",
                                         crate::i18n::Language::English => "Build details",
+                                        crate::i18n::Language::Chinese => "构建详情",
                                     }
                                 } else {
                                     changelog_label(lang)

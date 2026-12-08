@@ -1763,6 +1763,9 @@ impl KeycodePicker {
                 crate::i18n::Language::English => Some(
                     "RMK currently does not execute Vial extended macro keycodes. Layer actions in macros are disabled to avoid saving macros that will not work on the keyboard.",
                 ),
+                crate::i18n::Language::Chinese => Some(
+                    "RMK 目前不执行 Vial 的扩展宏键码，因此已禁用宏中的层操作，以免保存无法在键盘上生效的宏。",
+                ),
             },
         }
     }

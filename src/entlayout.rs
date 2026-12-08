@@ -1860,6 +1860,7 @@ impl EntropyApp {
             EntLayoutDocument::Application(_) => bail!(match lang {
                 crate::i18n::Language::Russian => "Файл содержит только одну раскладку приложения, а не полную резервную копию Macropad. Создайте полную копию через «Экспорт раскладки» в исходном приложении; данные не изменены.",
                 crate::i18n::Language::English => "This file contains a single application layout, not a complete Macropad backup. Create a complete backup using Export layout in the source application; no data was changed.",
+                crate::i18n::Language::Chinese => "此文件仅包含单个应用布局，而非完整的 Macropad 备份。请在源应用中使用“导出布局”创建完整备份；数据未被修改。",
             }),
         }
     }
@@ -4129,6 +4130,7 @@ impl EntropyApp {
             imported.push(match lang {
                 crate::i18n::Language::Russian => format!("Профили приложений: {}", profiles.len()),
                 crate::i18n::Language::English => format!("App profiles: {}", profiles.len()),
+                crate::i18n::Language::Chinese => format!("应用配置：{}", profiles.len()),
             });
             if bundle
                 .pictograms
@@ -4138,6 +4140,7 @@ impl EntropyApp {
                 imported.push(match lang {
                     crate::i18n::Language::Russian => "Пиктограммы".into(),
                     crate::i18n::Language::English => "Pictograms".into(),
+                    crate::i18n::Language::Chinese => "图标".into(),
                 });
             }
         } else if !self.entlayout_target_is_sm62() {

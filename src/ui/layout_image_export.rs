@@ -119,10 +119,13 @@ fn export_theme_label(lang: crate::i18n::Language, theme: LayoutImageExportTheme
     match (lang, theme) {
         (crate::i18n::Language::Russian, LayoutImageExportTheme::Current) => "Текущая",
         (crate::i18n::Language::English, LayoutImageExportTheme::Current) => "Current",
+        (crate::i18n::Language::Chinese, LayoutImageExportTheme::Current) => "当前",
         (crate::i18n::Language::Russian, LayoutImageExportTheme::Light) => "Светлая",
         (crate::i18n::Language::English, LayoutImageExportTheme::Light) => "Light",
+        (crate::i18n::Language::Chinese, LayoutImageExportTheme::Light) => "浅色",
         (crate::i18n::Language::Russian, LayoutImageExportTheme::Dark) => "Тёмная",
         (crate::i18n::Language::English, LayoutImageExportTheme::Dark) => "Dark",
+        (crate::i18n::Language::Chinese, LayoutImageExportTheme::Dark) => "深色",
     }
 }
 
@@ -149,6 +152,7 @@ fn layer_export_label(
     match lang {
         crate::i18n::Language::Russian => format!("Слой {layer_idx}"),
         crate::i18n::Language::English => format!("Layer {layer_idx}"),
+        crate::i18n::Language::Chinese => format!("层 {layer_idx}"),
     }
 }
 

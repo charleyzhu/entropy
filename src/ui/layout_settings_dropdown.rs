@@ -6,6 +6,7 @@ fn about_entropy_label(lang: crate::i18n::Language) -> &'static str {
     match lang {
         crate::i18n::Language::Russian => "Об Entropy",
         crate::i18n::Language::English => "About Entropy",
+        crate::i18n::Language::Chinese => "关于 Entropy",
     }
 }
 

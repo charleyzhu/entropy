@@ -51,6 +51,10 @@ impl Profile {
         match language {
             Language::English => self.name_en,
             Language::Russian => self.name_ru,
+            // Key legends are printed on the physical keycaps, so a locale
+            // without its own profile keeps the English name rather than
+            // inventing a translation for a layout it does not have.
+            Language::Chinese => self.name_en,
         }
     }
 }
@@ -174,6 +178,7 @@ impl KeyLegendLayout {
             .map(|profile| match language {
                 Language::English => profile.variant_name_en,
                 Language::Russian => profile.variant_name_ru,
+                Language::Chinese => profile.variant_name_en,
             })
             .unwrap_or_else(|| i18n::tr_catalog(language, "ui.key_legends_none"))
             .to_owned()
