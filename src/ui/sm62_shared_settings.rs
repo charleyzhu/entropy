@@ -29,7 +29,7 @@ fn sm62_shared_toggle(
     label: &str,
     id: &'static str,
     pair: Option<[u8; 2]>,
-    russian: bool,
+    lang: crate::i18n::Language,
 ) -> Option<u8> {
     let width = ui.available_width();
     let mixed = pair.is_some_and(|p| p[0] != p[1]);
@@ -43,16 +43,22 @@ fn sm62_shared_toggle(
             if response.clicked() { picked = Some(u8::from(enabled)); }
             let disabled_tooltip = if pair.is_some() {
                 sm62_display_setting_tooltip(label).unwrap_or_default()
-            } else if russian {
-                "Для этой настройки обновите прошивку SM62"
             } else {
-                "Update SM62 firmware to enable this setting"
+                match lang {
+                    crate::i18n::Language::Russian => "Для этой настройки обновите прошивку SM62",
+                    crate::i18n::Language::English => "Update SM62 firmware to enable this setting",
+                    crate::i18n::Language::Chinese => "请更新 SM62 固件以启用此设置",
+                }
             };
             let response = response.on_disabled_hover_text(disabled_tooltip);
             if let Some(tooltip) = sm62_display_setting_tooltip(label) {
                 response.on_hover_text(tooltip);
             }
-            if mixed { ui.label(if russian { "Различаются" } else { "Mixed" }); }
+            if mixed { ui.label(match lang {
+                            crate::i18n::Language::Russian => "Различаются",
+                            crate::i18n::Language::English => "Mixed",
+                            crate::i18n::Language::Chinese => "不一致",
+                        }); }
         });
     });
     picked
@@ -145,7 +151,7 @@ fn sm62_shared_controls(
     side: usize,
     values: &mut [u8; 10],
     changed: &mut Vec<usize>,
-    russian: bool,
+    lang: crate::i18n::Language,
     date: Option<&mut [u8; 2]>,
     hold: Option<&mut [u16; 2]>,
     language: Option<&mut [u8; 2]>,
@@ -153,21 +159,21 @@ fn sm62_shared_controls(
 ) {
     crate::ui_style::settings_section_header(
         ui,
-        if russian {
-            "Общие настройки экранов"
-        } else {
-            "Shared display settings"
-        },
-        if russian {
-            "Изменения применяются к обоим экранам"
-        } else {
-            "Changes apply to both displays"
-        },
-    ).on_hover_text(if russian {
-        "Эти настройки применяются сразу к обоим дисплеям, независимо от выбранной половинки"
-    } else {
-        "These settings apply to both displays, regardless of the selected half"
-    });
+        match lang {
+                            crate::i18n::Language::Russian => "Общие настройки экранов",
+                            crate::i18n::Language::English => "Shared display settings",
+                            crate::i18n::Language::Chinese => "共享显示设置",
+                        },
+        match lang {
+                            crate::i18n::Language::Russian => "Изменения применяются к обоим экранам",
+                            crate::i18n::Language::English => "Changes apply to both displays",
+                            crate::i18n::Language::Chinese => "更改会应用到两个显示屏",
+                        },
+    ).on_hover_text(match lang {
+                            crate::i18n::Language::Russian => "Эти настройки применяются сразу к обоим дисплеям, независимо от выбранной половинки",
+                            crate::i18n::Language::English => "These settings apply to both displays, regardless of the selected half",
+                            crate::i18n::Language::Chinese => "这些设置会应用到两个显示屏，与所选半边无关",
+                        });
     ui.add_space(24.0);
     let layout_labels = vec!["English".to_owned(), "English + Russian".to_owned()];
     let layout_selected = if values[4] == values[9] {
@@ -176,7 +182,11 @@ fn sm62_shared_controls(
         usize::MAX
     };
     let layout_text = layout_labels.get(layout_selected).map(String::as_str)
-        .unwrap_or(if russian { "Различаются" } else { "Mixed" });
+        .unwrap_or(match lang {
+                            crate::i18n::Language::Russian => "Различаются",
+                            crate::i18n::Language::English => "Mixed",
+                            crate::i18n::Language::Chinese => "不一致",
+                        });
     let width = ui.available_width();
     let metrics = crate::ui_style::ResponsiveMetrics::from_ctx(ui.ctx());
     let control_width = metrics.settings_control_width().min(width.max(1.0));
@@ -185,7 +195,11 @@ fn sm62_shared_controls(
         ui,
         width,
         54.0,
-        if russian { "Раскладка" } else { "Layout" },
+        match lang {
+                            crate::i18n::Language::Russian => "Раскладка",
+                            crate::i18n::Language::English => "Layout",
+                            crate::i18n::Language::Chinese => "布局",
+                        },
         true,
         control_width,
         |ui| {
@@ -213,40 +227,58 @@ fn sm62_shared_controls(
     let pair = hold.as_deref().copied().unwrap_or([350;2]);
     let mixed = pair[0] != pair[1];
     let options: Vec<u16> = (300..=1000).step_by(100).collect();
-    let labels: Vec<String> = options.iter().map(|n|format!("{n} {}",if russian {"мс"} else {"ms"})).collect();
+    let labels: Vec<String> = options.iter().map(|n|format!("{n} {}",match lang {
+                            crate::i18n::Language::Russian => "мс",
+                            crate::i18n::Language::English => "ms",
+                            crate::i18n::Language::Chinese => "毫秒",
+                        })).collect();
     let selected = if mixed {usize::MAX} else {options.iter().position(|value|*value==pair[0]).unwrap_or(usize::MAX)};
     // Legacy values remain visible and untouched; they are not additional
     // selectable options and painting never clamps either half.
-    let text = if mixed {if russian {"Различаются".to_owned()} else {"Mixed".to_owned()}}
-        else {format!("{} {}",pair[0],if russian {"мс"} else {"ms"})};
+    let text = if mixed {match lang {
+                            crate::i18n::Language::Russian => "Различаются".to_owned(),
+                            crate::i18n::Language::English => "Mixed".to_owned(),
+                            crate::i18n::Language::Chinese => "不一致".to_owned(),
+                        }}
+        else {format!("{} {}",pair[0],match lang {
+                            crate::i18n::Language::Russian => "мс",
+                            crate::i18n::Language::English => "ms",
+                            crate::i18n::Language::Chinese => "毫秒",
+                        })};
     let mut picked = None;
     let width = ui.available_width();
     let metrics = crate::ui_style::ResponsiveMetrics::from_ctx(ui.ctx());
     let control_width = metrics.settings_control_width().min(width.max(1.0));
     display_settings_row(ui,width,54.0,
-        if russian { "Показывать раскладку в течение" } else { "Show layout for" },true,control_width,|ui| {
+        match lang {
+                            crate::i18n::Language::Russian => "Показывать раскладку в течение",
+                            crate::i18n::Language::English => "Show layout for",
+                            crate::i18n::Language::Chinese => "显示布局时长",
+                        },true,control_width,|ui| {
             ui.add_enabled_ui(supported,|ui| {
                 let id=ui.make_persistent_id("sm62_shared_hold");
                 let response=crate::ui_style::modern_dropdown_button_sized(ui,id,&text,ui.visuals().text_color(),control_width,metrics.settings_control_height(),metrics.settings_control_font_size());
                 #[cfg(test)]
                 ui.ctx().data_mut(|data|data.insert_temp(egui::Id::unique("sm62_hold_render_trigger"),response.rect));
                 picked=crate::ui_style::modern_dropdown_popup_options(ui,id,&response,&labels,selected,control_width,metrics.settings_control_font_size());
-                if mixed {response.on_hover_text(if russian {
-                    format!("Левый: {} мс; правый: {} мс. Новое значение применяется к обоим.",pair[0],pair[1])
-                } else {format!("Left: {} ms; right: {} ms. Editing applies to both.",pair[0],pair[1])});}
+                if mixed {response.on_hover_text(match lang {
+                    crate::i18n::Language::Russian => format!("Левый: {} мс; правый: {} мс. Новое значение применяется к обоим.",pair[0],pair[1]),
+                    crate::i18n::Language::English => format!("Left: {} ms; right: {} ms. Editing applies to both.",pair[0],pair[1]),
+                    crate::i18n::Language::Chinese => format!("左：{} 毫秒；右：{} 毫秒。编辑会同时应用到两侧。",pair[0],pair[1]),
+                });}
             });
         });
     if let Some(index)=picked {if let Some(pair)=hold {pair.fill(options[index]);}}
     if let Some(value) = sm62_shared_toggle(
         ui,
-        if russian {
-            "Показывать текущую раскладку RU/EN"
-        } else {
-            "Show current layout RU/EN"
-        },
+        match lang {
+                            crate::i18n::Language::Russian => "Показывать текущую раскладку RU/EN",
+                            crate::i18n::Language::English => "Show current layout RU/EN",
+                            crate::i18n::Language::Chinese => "显示当前布局 RU/EN",
+                        },
         "sm62_shared_language",
         language.as_deref().copied(),
-        russian,
+        lang,
     ) {
         if let Some(pair) = language {
             pair.fill(value);
@@ -254,14 +286,14 @@ fn sm62_shared_controls(
     }
     if let Some(value) = sm62_shared_toggle(
         ui,
-        if russian {
-            "Дата на часах"
-        } else {
-            "Date on clock"
-        },
+        match lang {
+                            crate::i18n::Language::Russian => "Дата на часах",
+                            crate::i18n::Language::English => "Date on clock",
+                            crate::i18n::Language::Chinese => "时钟上的日期",
+                        },
         "sm62_shared_date",
         date.as_deref().copied(),
-        russian,
+        lang,
     ) {
         if let Some(pair) = date {
             pair.fill(value);
@@ -272,10 +304,14 @@ fn sm62_shared_controls(
     let picked_stars = ui.add_enabled_ui(values[side * 5] != 2, |ui| {
         sm62_shared_toggle(
             ui,
-            if russian { "Анимация звёзд" } else { "Star animation" },
+            match lang {
+                            crate::i18n::Language::Russian => "Анимация звёзд",
+                            crate::i18n::Language::English => "Star animation",
+                            crate::i18n::Language::Chinese => "星星动画",
+                        },
             "sm62_shared_stars",
             stars.as_deref().copied(),
-            russian,
+            lang,
         )
     }).inner;
     if let Some(value) = picked_stars {
@@ -309,13 +345,17 @@ mod sm62_star_controls_tests {
                                 ..Default::default()
                             }, |ctx| {
                                 ctx.root_ui(|ui| egui::CentralPanel::default().show(ui, |ui| {
-                                    sm62_shared_controls(ui, side, &mut values, &mut changed, russian, None, None, None, Some(&mut stars));
+                                    sm62_shared_controls(ui, side, &mut values, &mut changed, if russian { crate::i18n::Language::Russian } else { crate::i18n::Language::English }, None, None, None, Some(&mut stars));
                                 }));
                             }))
                         };
                         draw(vec![]);
                         let output = draw(vec![]);
-                        let label = if russian { "Анимация звёзд" } else { "Star animation" };
+                        let label = if russian {
+                            "Анимация звёзд"
+                        } else {
+                            "Star animation"
+                        };
                         let y = output.shapes.iter().find_map(|shape| match &shape.shape {
                             egui::Shape::Text(text) if text.galley.job.text == label => Some(text.pos.y + text.galley.size().y / 2.0),
                             _ => None,

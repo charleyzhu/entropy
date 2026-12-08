@@ -4968,10 +4968,22 @@ mod tests {
                 assert!(!labels.contains(&category), "unnecessary category {category}: {labels:?}");
             }
             let russian = language == crate::i18n::Language::Russian;
-            assert!(labels.contains(&if russian { "Режимы экранов настраиваются отдельно; настройки сохраняются в клавиатуре" } else { "Display modes are configured independently; settings are saved on the keyboard" }));
+            assert!(labels.contains(&match language {
+                            crate::i18n::Language::Russian => "Режимы экранов настраиваются отдельно; настройки сохраняются в клавиатуре",
+                            crate::i18n::Language::English => "Display modes are configured independently; settings are saved on the keyboard",
+                            crate::i18n::Language::Chinese => "显示模式各自独立配置；设置会保存在键盘上",
+                        }));
             assert!(!labels.iter().any(|l| l.starts_with("Корабль как режим") || l.starts_with("Spaceship mode is continuous")));
-            let layout=labels.iter().position(|l| *l==if russian {"Показывать текущую раскладку RU/EN"} else {"Show current layout RU/EN"}).unwrap();
-            let date=labels.iter().position(|l| *l==if russian {"Дата на часах"} else {"Date on clock"}).unwrap();
+            let layout=labels.iter().position(|l| *l==match language {
+                            crate::i18n::Language::Russian => "Показывать текущую раскладку RU/EN",
+                            crate::i18n::Language::English => "Show current layout RU/EN",
+                            crate::i18n::Language::Chinese => "显示当前布局 RU/EN",
+                        }).unwrap();
+            let date=labels.iter().position(|l| *l==match language {
+                            crate::i18n::Language::Russian => "Дата на часах",
+                            crate::i18n::Language::English => "Date on clock",
+                            crate::i18n::Language::Chinese => "时钟上的日期",
+                        }).unwrap();
             assert!(layout<date);
             for heading in if russian { ["Дисплей", "Половинка"] } else { ["Display", "Half"] } {
                 assert!(labels.contains(&heading), "missing {heading}: {labels:?}");
@@ -5020,7 +5032,7 @@ mod tests {
                 screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(700.0, 900.0))),
                 events, ..Default::default()
             }, |ctx| { ctx.root_ui(|ui| egui::CentralPanel::default().show(ui, |ui| {
-                sm62_display_controls(ui, side, &mut values, &mut changed, false, None);
+                sm62_display_controls(ui, side, &mut values, &mut changed, crate::i18n::Language::English, None);
             })); }))
         };
         let click = |pos| vec![egui::Event::PointerMoved(pos),
@@ -5066,7 +5078,7 @@ mod tests {
             let mut id = egui::Id::NULL;
             let output = crate::app::discard_texture_deltas(ctx.run_pass(egui::RawInput::default(), |ctx| {
                 ctx.root_ui(|ui| egui::CentralPanel::default().show(ui, |ui| {
-                    id = sm62_display_controls(ui, 0, &mut values, &mut changed, false, None);
+                    id = sm62_display_controls(ui, 0, &mut values, &mut changed, crate::i18n::Language::English, None);
                 }));
             }));
             assert_eq!(values, saved);
@@ -5078,13 +5090,13 @@ mod tests {
                 egui::Popup::open_id(&ctx, id);
                 let draw = |ctx: &egui::Context| {
                     ctx.root_ui(|ui| egui::CentralPanel::default().show(ui, |ui| {
-                        sm62_display_controls(ui, 0, &mut values, &mut changed, false, None);
+                        sm62_display_controls(ui, 0, &mut values, &mut changed, crate::i18n::Language::English, None);
                     }));
                 };
                 ctx.run_pass(egui::RawInput::default(), draw).drop_without_applying_deltas();
                 let output = crate::app::discard_texture_deltas(ctx.run_pass(egui::RawInput::default(), |ctx| {
                     ctx.root_ui(|ui| egui::CentralPanel::default().show(ui, |ui| {
-                        sm62_display_controls(ui, 0, &mut values, &mut changed, false, None);
+                        sm62_display_controls(ui, 0, &mut values, &mut changed, crate::i18n::Language::English, None);
                     }));
                 }));
                 let labels: Vec<_> = output.shapes.iter().filter_map(|s| match &s.shape {
@@ -5117,7 +5129,7 @@ mod tests {
             let mut language = [1,1];
             let mut draw = |events| crate::app::discard_texture_deltas(ctx.run_pass(egui::RawInput { events, ..Default::default() }, |ctx| {
                 ctx.root_ui(|ui| egui::CentralPanel::default().show(ui, |ui| {
-                    sm62_shared_controls(ui,0,&mut values,&mut Vec::new(),false,None,None,Some(&mut language),None);
+                    sm62_shared_controls(ui,0,&mut values,&mut Vec::new(),crate::i18n::Language::English,None,None,Some(&mut language),None);
                 }));
             }));
             let output = draw(vec![]);
@@ -5164,7 +5176,7 @@ mod tests {
         let mut changed = Vec::new();
         let output = crate::app::discard_texture_deltas(ctx.run_pass(egui::RawInput::default(), |ctx| {
             ctx.root_ui(|ui| egui::CentralPanel::default().show(ui, |ui| {
-                sm62_shared_controls(ui,0,&mut values,&mut changed,false,Some(&mut date),Some(&mut hold),Some(&mut language),None);
+                sm62_shared_controls(ui,0,&mut values,&mut changed,crate::i18n::Language::English,Some(&mut date),Some(&mut hold),Some(&mut language),None);
             }));
         }));
         assert_eq!((values,date,hold,language),before);
@@ -5183,7 +5195,7 @@ mod tests {
             let before = values; let mut changed = Vec::new();
             let mut draw = |events| crate::app::discard_texture_deltas(ctx.run_pass(egui::RawInput { events,..Default::default() },|ctx| {
                 ctx.root_ui(|ui| egui::CentralPanel::default().show(ui,|ui| {
-                    sm62_shared_controls(ui,0,&mut values,&mut changed,false,Some(&mut date),Some(&mut hold),Some(&mut language),None);
+                    sm62_shared_controls(ui,0,&mut values,&mut changed,crate::i18n::Language::English,Some(&mut date),Some(&mut hold),Some(&mut language),None);
                 }));
             }));
             let output = draw(vec![]);
@@ -5236,7 +5248,7 @@ mod tests {
     fn shared_hold_dropdown_choice(initial:[u16;2],selected:&str)->[u16;2] {
         let ctx=egui::Context::default();let mut values=[0,0,20,1,1,0,0,20,1,1];let before=values;let mut hold=initial;
         let mut draw=|events| crate::app::discard_texture_deltas(ctx.run_pass(egui::RawInput {events,..Default::default()},|ctx| {
-            ctx.root_ui(|ui|egui::CentralPanel::default().show(ui,|ui|sm62_shared_controls(ui,0,&mut values,&mut Vec::new(),false,None,Some(&mut hold),None,None)));
+            ctx.root_ui(|ui|egui::CentralPanel::default().show(ui,|ui|sm62_shared_controls(ui,0,&mut values,&mut Vec::new(),crate::i18n::Language::English,None,Some(&mut hold),None,None)));
         }));
         let position=|out:&egui::FullOutput,label:&str|out.shapes.iter().rev().find_map(|s|match &s.shape {egui::Shape::Text(t) if t.galley.job.text==label=>Some(t.pos+t.galley.size()/2.0),_=>None}).unwrap();
         let output=draw(vec![]);let p=position(&output,"Mixed");
@@ -5348,6 +5360,9 @@ mod tests {
         for off in [false,true] {
             let ctx=egui::Context::default(); let cc=eframe::CreationContext::_new_kittest(ctx.clone());
             let mut app=EntropyApp::new(&cc);
+            // This test asserts on the English headings; the default language
+            // follows the host locale, which may be Chinese.
+            app.app_settings.language=crate::i18n::Language::English;
             let mut fonts=egui::FontDefinitions::default();
             fonts.families.insert(egui::FontFamily::Name("display_preview".into()),fonts.families[&egui::FontFamily::Proportional].clone());ctx.set_fonts(fonts);
             app.display_settings.sm62_stars_values=[0,0];
@@ -5390,7 +5405,7 @@ mod tests {
             let mut values=[0,0,20,1,1,2,1,0,1,1];let before=values;
             let mut stars=[1,1];let mut changed=Vec::new();
             let mut draw=|events|crate::app::discard_texture_deltas(ctx.run_pass(egui::RawInput {events,..Default::default()},|ctx| {
-                ctx.root_ui(|ui| egui::CentralPanel::default().show(ui,|ui| {sm62_shared_controls(ui,0,&mut values,&mut changed,false,None,None,None,Some(&mut stars));}));
+                ctx.root_ui(|ui| egui::CentralPanel::default().show(ui,|ui| {sm62_shared_controls(ui,0,&mut values,&mut changed,crate::i18n::Language::English,None,None,None,Some(&mut stars));}));
             }));
             let output=draw(vec![]);let switches:Vec<_>=output.shapes.iter().filter_map(|s|match &s.shape {egui::Shape::Rect(r) if r.rect.width()==46.0&&r.rect.height()==24.0=>Some(r.rect.center()),_=>None}).collect();
             let pos=switches[index];draw(vec![egui::Event::PointerMoved(pos),
@@ -5435,7 +5450,11 @@ mod tests {
                 }));
                 draw();draw();let top=draw();
                 let russian=language==crate::i18n::Language::Russian;
-                let half_label=if russian {"Половинка"} else {"Half"};
+                let half_label=match language {
+                            crate::i18n::Language::Russian => "Половинка",
+                            crate::i18n::Language::English => "Half",
+                            crate::i18n::Language::Chinese => "半边",
+                        };
                 let label=top.shapes.iter().find_map(|s|match &s.shape {egui::Shape::Text(t) if t.galley.job.text==half_label=>Some(t.pos),_=>None}).unwrap();
                 let control_height=crate::ui_style::ResponsiveMetrics::from_ctx(&ctx).settings_control_height();
                 let selector=top.shapes.iter().find_map(|s|match &s.shape {egui::Shape::Rect(r) if r.rect.height()==control_height && r.rect.center().y >= label.y && r.rect.center().y < label.y+26.0=>Some(r.rect),_=>None}).unwrap();
@@ -5444,7 +5463,11 @@ mod tests {
                 if width < 620.0 {
                     assert!((center-expected_center).abs()<2.0,"stacked half selector stays centered within the bounded column: width={width}, got={center}");
                 } else {
-                    let mode_label=if russian {"Режим по умолчанию"} else {"Default mode"};
+                    let mode_label=match language {
+                            crate::i18n::Language::Russian => "Режим по умолчанию",
+                            crate::i18n::Language::English => "Default mode",
+                            crate::i18n::Language::Chinese => "默认模式",
+                        };
                     let mode_x=top.shapes.iter().find_map(|s|match &s.shape {egui::Shape::Text(t) if t.galley.job.text==mode_label=>Some(t.pos.x),_=>None}).unwrap();
                     assert!((label.x-mode_x).abs()<0.1,"Half shares the right-hand settings label column");
                 }
@@ -5457,8 +5480,16 @@ mod tests {
                 let (_,max)=ctx.data(|d|d.get_temp::<(egui::Id,f32)>(egui::Id::unique("sm62_scroll_fixture"))).unwrap();
                 scroll_sm62_display_to(&ctx,max);
                 draw();let bottom=draw();drop(draw);
-                let shared=if russian {"Общие настройки экранов"} else {"Shared display settings"};
-                let symbol=if russian {"Раскладка"} else {"Layout"};
+                let shared=match language {
+                            crate::i18n::Language::Russian => "Общие настройки экранов",
+                            crate::i18n::Language::English => "Shared display settings",
+                            crate::i18n::Language::Chinese => "共享显示设置",
+                        };
+                let symbol=match language {
+                            crate::i18n::Language::Russian => "Раскладка",
+                            crate::i18n::Language::English => "Layout",
+                            crate::i18n::Language::Chinese => "布局",
+                        };
                 let shared_center=bottom.shapes.iter().find_map(|s|match &s.shape {egui::Shape::Text(t) if t.galley.job.text==shared=>Some(t.pos.x+t.galley.rect.center().x),_=>None}).unwrap();
                 assert!((shared_center-center).abs()<2.0,"shared heading must be centered over the settings column, width={width}");
                 let left=bottom.shapes.iter().find_map(|s|match &s.shape {egui::Shape::Text(t) if t.galley.job.text==symbol=>Some(t.pos.x-2.0),_=>None}).unwrap();
@@ -6190,7 +6221,7 @@ fn sm62_display_controls(
     side: usize,
     values: &mut [u8; 10],
     changed: &mut Vec<usize>,
-    russian: bool,
+    lang: crate::i18n::Language,
     mut screens_off: Option<&mut [u8; 2]>,
 ) -> egui::Id {
     let base = side * 5;
@@ -6198,11 +6229,20 @@ fn sm62_display_controls(
     let row_height = 54.0;
     let metrics = crate::ui_style::ResponsiveMetrics::from_ctx(ui.ctx());
     let control_width = metrics.settings_control_width().min(width.max(1.0));
-    let mut modes: Vec<String> = (if russian { ["Часы", "Плеер", "Корабль", "Раскладка"] }
-        else { ["Clock", "Player", "Spaceship", "Layout"] })
-        .into_iter().map(str::to_owned).collect();
+    let mut modes: Vec<String> = (match lang {
+        crate::i18n::Language::Russian => ["Часы", "Плеер", "Корабль", "Раскладка"],
+        crate::i18n::Language::English => ["Clock", "Player", "Spaceship", "Layout"],
+        crate::i18n::Language::Chinese => ["时钟", "播放器", "飞船", "布局"],
+    })
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
     if screens_off.is_some() {
-        modes.push(if russian { "Выключен" } else { "Off" }.to_owned());
+        modes.push(match lang {
+            crate::i18n::Language::Russian => "Выключен",
+            crate::i18n::Language::English => "Off",
+            crate::i18n::Language::Chinese => "关闭",
+        }.to_owned());
     }
     // Off is a view of the existing per-half power setting, not a new firmware
     // mode. Keep the saved scene intact while this display is off.
@@ -6216,11 +6256,11 @@ fn sm62_display_controls(
         ui,
         width,
         row_height,
-        if russian {
-            "Режим по умолчанию"
-        } else {
-            "Default mode"
-        },
+        match lang {
+                            crate::i18n::Language::Russian => "Режим по умолчанию",
+                            crate::i18n::Language::English => "Default mode",
+                            crate::i18n::Language::Chinese => "默认模式",
+                        },
         true,
         control_width,
         |ui| {
@@ -6254,11 +6294,7 @@ fn sm62_display_controls(
         }
     }
 
-    let language = if russian {
-        crate::i18n::Language::Russian
-    } else {
-        crate::i18n::Language::English
-    };
+    let language = lang;
     let mut options: Vec<Option<u8>> = vec![
         None,
         Some(5),
@@ -6274,11 +6310,11 @@ fn sm62_display_controls(
         .map(|key| crate::i18n::tr_catalog(language, key).to_owned())
         .collect();
     // SM62 wording only; macropad's shared intervals/catalog remain unchanged.
-    labels[0] = if russian {
-        "Без анимации"
-    } else {
-        "No animation"
-    }
+    labels[0] = match lang {
+                            crate::i18n::Language::Russian => "Без анимации",
+                            crate::i18n::Language::English => "No animation",
+                            crate::i18n::Language::Chinese => "无动画",
+                        }
     .to_owned();
     let current = if values[base + 1] == 0 {
         None
@@ -6293,7 +6329,11 @@ fn sm62_display_controls(
             labels.push(format!(
                 "{} {}",
                 values[base + 2],
-                if russian { "с" } else { "s" }
+                match lang {
+                            crate::i18n::Language::Russian => "с",
+                            crate::i18n::Language::English => "s",
+                            crate::i18n::Language::Chinese => "秒",
+                        }
             ));
             options.len() - 1
         });
@@ -6303,11 +6343,11 @@ fn sm62_display_controls(
         ui,
         width,
         row_height,
-        if russian {
-            "Анимация ожидания через"
-        } else {
-            "Enable standby mode after"
-        },
+        match lang {
+                            crate::i18n::Language::Russian => "Анимация ожидания через",
+                            crate::i18n::Language::English => "Enable standby mode after",
+                            crate::i18n::Language::Chinese => "在以下时间后进入待机",
+                        },
         true,
         control_width,
         |ui| {
@@ -6340,10 +6380,11 @@ fn sm62_display_controls(
             changed.push(base + 1);
         }
     }
-    for (offset, label_ru, label_en) in [(
+    for (offset, label_ru, label_en, label_zh) in [(
         3,
         "Показывать раскладку при нажатии",
         "Show layout on key press",
+        "按键时显示布局",
     )] {
         let locked_layout = offset == 3 && mode == 3;
         let locked_ship = offset == 1 && mode == 2;
@@ -6353,7 +6394,11 @@ fn sm62_display_controls(
             ui,
             width,
             row_height,
-            if russian { label_ru } else { label_en },
+            match lang {
+                crate::i18n::Language::Russian => label_ru,
+                crate::i18n::Language::English => label_en,
+                crate::i18n::Language::Chinese => label_zh,
+            },
             true,
             control_width,
             |ui| {
@@ -6380,7 +6425,7 @@ fn sm62_display_controls(
 
 impl EntropyApp {
     fn draw_sm62_display_settings_page(&mut self, ui: &mut egui::Ui, content_rect: egui::Rect) {
-        let russian = self.app_settings.language == crate::i18n::Language::Russian;
+        let lang = self.app_settings.language;
         let settings_width = crate::ui_style::ResponsiveMetrics::from_ctx(ui.ctx())
             .settings_row_content_width();
         let preview_language = match self.standby_preview_language() {
@@ -6433,29 +6478,35 @@ impl EntropyApp {
                 ui.add_space(18.0);
                 crate::ui_style::settings_section_header(
                     ui,
-                    if russian { "Дисплей" } else { "Display" },
-                    if russian {
-                        "Режимы экранов настраиваются отдельно; настройки сохраняются в клавиатуре"
-                    } else {
-                        "Display modes are configured independently; settings are saved on the keyboard"
-                    },
-                ).on_hover_text(if russian {
-                    "Выберите половинку, чтобы настроить её экран отдельно от другого"
-                } else {
-                    "Choose a half to configure its display independently"
-                });
+                    match lang {
+                            crate::i18n::Language::Russian => "Дисплей",
+                            crate::i18n::Language::English => "Display",
+                            crate::i18n::Language::Chinese => "显示",
+                        },
+                    match lang {
+                            crate::i18n::Language::Russian => "Режимы экранов настраиваются отдельно; настройки сохраняются в клавиатуре",
+                            crate::i18n::Language::English => "Display modes are configured independently; settings are saved on the keyboard",
+                            crate::i18n::Language::Chinese => "显示模式各自独立配置；设置会保存在键盘上",
+                        },
+                ).on_hover_text(match lang {
+                            crate::i18n::Language::Russian => "Выберите половинку, чтобы настроить её экран отдельно от другого",
+                            crate::i18n::Language::English => "Choose a half to configure its display independently",
+                            crate::i18n::Language::Chinese => "选择一侧以单独配置其显示屏",
+                        });
                 if !supported {
                     ui.add_space(8.0);
-                    ui.colored_label(egui::Color32::from_rgb(220, 92, 76), if russian {
-                        "Entropy не удалось прочитать настройки дисплеев из подключённой SM62. Проверьте соединение и версию прошивки."
-                    } else {
-                        "Entropy could not read display settings from the connected SM62. Check the connection and firmware version."
+                    ui.colored_label(egui::Color32::from_rgb(220, 92, 76), match lang {
+                        crate::i18n::Language::Russian => "Entropy не удалось прочитать настройки дисплеев из подключённой SM62. Проверьте соединение и версию прошивки.",
+                        crate::i18n::Language::English => "Entropy could not read display settings from the connected SM62. Check the connection and firmware version.",
+                        crate::i18n::Language::Chinese => "Entropy 无法从已连接的 SM62 读取显示设置。请检查连接与固件版本。",
                     });
                 } else if !ready {
                     ui.add_space(8.0);
-                    ui.colored_label(egui::Color32::from_rgb(220, 92, 76), if russian {
-                        "Нет связи с SM62. Переподключите клавиатуру для изменения настроек."
-                    } else { "SM62 is disconnected. Reconnect the keyboard to change settings." });
+                    ui.colored_label(egui::Color32::from_rgb(220, 92, 76), match lang {
+                            crate::i18n::Language::Russian => "Нет связи с SM62. Переподключите клавиатуру для изменения настроек.",
+                            crate::i18n::Language::English => "SM62 is disconnected. Reconnect the keyboard to change settings.",
+                            crate::i18n::Language::Chinese => "SM62 已断开。请重新连接键盘以更改设置。",
+                        });
                 }
                 ui.add_space(24.0);
                 // Preview and edit only the chosen half; shared rows remain global.
@@ -6469,10 +6520,18 @@ impl EntropyApp {
                                 let width = ui.available_width();
                                 let metrics = crate::ui_style::ResponsiveMetrics::from_ctx(ui.ctx());
                                 let control_width = metrics.settings_control_width().min(width.max(1.0));
-                                let halves: Vec<String> = if russian { ["Левая", "Правая"] } else { ["Left", "Right"] }
-                                    .into_iter().map(str::to_owned).collect();
+                                let halves: Vec<String> = match lang {
+                                    crate::i18n::Language::Russian => ["Левая", "Правая"],
+                                    crate::i18n::Language::English => ["Left", "Right"],
+                                    crate::i18n::Language::Chinese => ["左侧", "右侧"],
+                                }
+                                .into_iter().map(str::to_owned).collect();
                                 display_settings_row(ui, width, 54.0,
-                                    if russian { "Половинка" } else { "Half" },
+                                    match lang {
+                            crate::i18n::Language::Russian => "Половинка",
+                            crate::i18n::Language::English => "Half",
+                            crate::i18n::Language::Chinese => "半边",
+                        },
                                     true, control_width, |ui| {
                                         let (_, picked) = crate::ui_style::modern_dropdown_select_sized(
                                             ui, half_id, &halves, side, control_width,
@@ -6496,7 +6555,7 @@ impl EntropyApp {
                                         ui.set_width(settings_width.min(ui.available_width()));
                                         side = half_control(ui, side);
                                         ui.add_enabled_ui(ready, |ui| {
-                                            sm62_display_controls(ui, side, &mut values, &mut changed, russian,
+                                            sm62_display_controls(ui, side, &mut values, &mut changed, lang,
                                                 screens_off_supported.then_some(&mut screens_off_values));
                                         });
                                     });
@@ -6510,7 +6569,7 @@ impl EntropyApp {
                                     ui.set_width(settings_width.min(ui.available_width()));
                                     side = half_control(ui, side);
                                     ui.add_enabled_ui(ready, |ui| {
-                                        sm62_display_controls(ui, side, &mut values, &mut changed, russian,
+                                        sm62_display_controls(ui, side, &mut values, &mut changed, lang,
                                             screens_off_supported.then_some(&mut screens_off_values));
                                     });
                                 });
@@ -6522,7 +6581,7 @@ impl EntropyApp {
                             ui.vertical_centered(|ui| {
                                 ui.set_width(settings_width.min(ui.available_width()));
                                 ui.add_enabled_ui(ready, |ui| {
-                                    sm62_shared_controls(ui, side, &mut values, &mut changed, russian,
+                                    sm62_shared_controls(ui, side, &mut values, &mut changed, lang,
                                         date_supported.then_some(&mut date_values),
                                         hold_supported.then_some(&mut hold_values),
                                         language_supported.then_some(&mut language_values),

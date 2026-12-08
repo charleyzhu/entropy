@@ -71,7 +71,7 @@ fn sm62_timeout_right_edge_matches_shared_hold_field() {
                             0,
                             &mut values,
                             &mut changed,
-                            false,
+                            crate::i18n::Language::English,
                             None,
                             Some(&mut hold),
                             None,
