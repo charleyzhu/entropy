@@ -93,6 +93,74 @@ def check_dynamic_translations_are_cataloged() -> bool:
     return ok
 
 
+def language_variants() -> list[str]:
+    """Variant names of `Language`, read from src/i18n.rs so a new language
+    cannot be added without this check following it."""
+    text = (SRC_DIR / "i18n.rs").read_text(encoding="utf-8")
+    start = text.index("pub enum Language {")
+    body = text[text.index("{", start) + 1 : text.index("}", start)]
+    return [
+        line.strip().rstrip(",")
+        for line in body.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+
+ARM_RE = re.compile(r"Language::(\w+)")
+
+
+def check_language_matches_are_exhaustive() -> bool:
+    """Every match that names some languages must name all of them.
+
+    A match on `Language` that omits a variant only fails on the platform whose
+    cfg gate compiles it, so a macOS run misses Linux arms and vice versa. This
+    scan is platform independent: it looks for matches whose arms mention two or
+    more variants and reports any that do not list every variant and carry no
+    wildcard.
+    """
+    variants = set(language_variants())
+    if not variants:
+        print("src/i18n.rs: could not read the Language variants")
+        return False
+    ok = True
+    for path in sorted(SRC_DIR.rglob("*.rs")):
+        text = path.read_text(encoding="utf-8")
+        for start in (m.end() for m in re.finditer(r"\bmatch\b", text)):
+            depth = 0
+            started = False
+            end = start
+            while end < len(text):
+                ch = text[end]
+                if ch == "{":
+                    depth += 1
+                    started = True
+                elif ch == "}":
+                    depth -= 1
+                    if started and depth == 0:
+                        break
+                end += 1
+            block = text[start:end]
+            # Only the interface `Language`; other enums such as
+            # TypingTrainerLanguage share the `Language::` spelling.
+            if "crate::i18n::Language" not in block:
+                continue
+            named = set(ARM_RE.findall(block)) & variants
+            if len(named) < 2:
+                continue
+            if named == variants:
+                continue
+            if re.search(r"(^|\()\s*_\s*(,|\)|\s*=>)", block, re.M):
+                continue
+            line_no = text[:start].count("\n") + 1
+            missing = sorted(variants - named)
+            ok = False
+            print(
+                f"{path.relative_to(ROOT)}:{line_no}: Language match does not cover "
+                f"{', '.join('Language::' + v for v in missing)}"
+            )
+    return ok
+
+
 def main() -> int:
     base_path = CATALOG_DIR / "en.toml"
     base = parse_catalog(base_path)
@@ -122,6 +190,7 @@ def main() -> int:
 
     ok = check_referenced_keys(base) and ok
     ok = check_dynamic_translations_are_cataloged() and ok
+    ok = check_language_matches_are_exhaustive() and ok
 
     return 0 if ok else 1
 
