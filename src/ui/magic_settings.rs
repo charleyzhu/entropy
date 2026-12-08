@@ -116,41 +116,41 @@ impl EntropyApp {
                 ),
                 2 => (
                     2,
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Поменять Left Alt и {gui}")
-                    } else {
-                        format!("Swap Left Alt and {gui}")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Поменять Left Alt и {gui}"),
+                        crate::i18n::Language::English => format!("Swap Left Alt and {gui}"),
+                        crate::i18n::Language::Chinese => format!("交换左 Alt 与 {gui}"),
                     },
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Left Alt отправляет {gui}, а Left {gui} — Alt")
-                    } else {
-                        format!("Left Alt sends {gui} and Left {gui} sends Alt")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Left Alt отправляет {gui}, а Left {gui} — Alt"),
+                        crate::i18n::Language::English => format!("Left Alt sends {gui} and Left {gui} sends Alt"),
+                        crate::i18n::Language::Chinese => format!("左 Alt 发送 {gui}，左 {gui} 发送 Alt"),
                     },
                 ),
                 3 => (
                     3,
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Поменять Right Alt и {gui}")
-                    } else {
-                        format!("Swap Right Alt and {gui}")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Поменять Right Alt и {gui}"),
+                        crate::i18n::Language::English => format!("Swap Right Alt and {gui}"),
+                        crate::i18n::Language::Chinese => format!("交换右 Alt 与 {gui}"),
                     },
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Right Alt отправляет {gui}, а Right {gui} — Alt")
-                    } else {
-                        format!("Right Alt sends {gui} and Right {gui} sends Alt")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Right Alt отправляет {gui}, а Right {gui} — Alt"),
+                        crate::i18n::Language::English => format!("Right Alt sends {gui} and Right {gui} sends Alt"),
+                        crate::i18n::Language::Chinese => format!("右 Alt 发送 {gui}，右 {gui} 发送 Alt"),
                     },
                 ),
                 4 => (
                     4,
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Отключить клавиши {gui}")
-                    } else {
-                        format!("Disable {gui} keys")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Отключить клавиши {gui}"),
+                        crate::i18n::Language::English => format!("Disable {gui} keys"),
+                        crate::i18n::Language::Chinese => format!("禁用 {gui} 键"),
                     },
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Игнорировать обе клавиши {gui}, пока опция включена")
-                    } else {
-                        format!("Ignore both {gui} keys while this option is enabled")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Игнорировать обе клавиши {gui}, пока опция включена"),
+                        crate::i18n::Language::English => format!("Ignore both {gui} keys while this option is enabled"),
+                        crate::i18n::Language::Chinese => format!("启用此选项时忽略两个 {gui} 键"),
                     },
                 ),
                 5 => (
@@ -185,28 +185,28 @@ impl EntropyApp {
                 ),
                 8 => (
                     8,
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Поменять Left Control и {gui}")
-                    } else {
-                        format!("Swap Left Control and {gui}")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Поменять Left Control и {gui}"),
+                        crate::i18n::Language::English => format!("Swap Left Control and {gui}"),
+                        crate::i18n::Language::Chinese => format!("交换左 Control 与 {gui}"),
                     },
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Left Control отправляет {gui}, а Left {gui} — Control")
-                    } else {
-                        format!("Left Control sends {gui} and Left {gui} sends Control")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Left Control отправляет {gui}, а Left {gui} — Control"),
+                        crate::i18n::Language::English => format!("Left Control sends {gui} and Left {gui} sends Control"),
+                        crate::i18n::Language::Chinese => format!("左 Control 发送 {gui}，左 {gui} 发送 Control"),
                     },
                 ),
                 9 => (
                     9,
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Поменять Right Control и {gui}")
-                    } else {
-                        format!("Swap Right Control and {gui}")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Поменять Right Control и {gui}"),
+                        crate::i18n::Language::English => format!("Swap Right Control and {gui}"),
+                        crate::i18n::Language::Chinese => format!("交换右 Control 与 {gui}"),
                     },
-                    if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                        format!("Right Control отправляет {gui}, а Right {gui} — Control")
-                    } else {
-                        format!("Right Control sends {gui} and Right {gui} sends Control")
+                    match self.app_settings.language {
+                        crate::i18n::Language::Russian => format!("Right Control отправляет {gui}, а Right {gui} — Control"),
+                        crate::i18n::Language::English => format!("Right Control sends {gui} and Right {gui} sends Control"),
+                        crate::i18n::Language::Chinese => format!("右 Control 发送 {gui}，右 {gui} 发送 Control"),
                     },
                 ),
                 _ => continue,

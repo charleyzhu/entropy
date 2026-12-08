@@ -94,13 +94,11 @@ impl EntropyApp {
                         picked = choice;
                     })
                     .response
-                    .on_disabled_hover_text(
-                        if lang == crate::i18n::Language::Russian {
-                            "Для этой настройки обновите прошивку SM62"
-                        } else {
-                            "Update SM62 firmware to enable this setting"
-                        },
-                    );
+                    .on_disabled_hover_text(match lang {
+                        crate::i18n::Language::Russian => "Для этой настройки обновите прошивку SM62",
+                        crate::i18n::Language::English => "Update SM62 firmware to enable this setting",
+                        crate::i18n::Language::Chinese => "请更新 SM62 固件以启用此设置",
+                    });
                     // This shared control needs progress/errors, not a persistent
                     // success check. Keep the confirmed write state unchanged.
                     if self

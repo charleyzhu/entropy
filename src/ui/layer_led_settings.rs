@@ -325,10 +325,10 @@ impl EntropyApp {
                     };
                     let label = self.layer_led_layer_label(layer);
                     let tooltip =
-                        if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                            format!("Цвет подсветки, когда активен слой {layer}")
-                        } else {
-                            format!("LED palette color used when layer {layer} is active")
+                        match self.app_settings.language {
+                            crate::i18n::Language::Russian => format!("Цвет подсветки, когда активен слой {layer}"),
+                            crate::i18n::Language::English => format!("LED palette color used when layer {layer} is active"),
+                            crate::i18n::Language::Chinese => format!("层 {layer} 激活时使用的 LED 调色板颜色"),
                         };
                     self.draw_layer_led_color_row(
                         ui,
@@ -409,17 +409,17 @@ impl EntropyApp {
             .filter(|name| !name.is_empty() && *name != layer.to_string())
             .map(|name| {
                 let visible: String = name.chars().take(22).collect();
-                if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                    format!("Слой {layer}: {visible}")
-                } else {
-                    format!("Layer {layer}: {visible}")
+                match self.app_settings.language {
+                    crate::i18n::Language::Russian => format!("Слой {layer}: {visible}"),
+                    crate::i18n::Language::English => format!("Layer {layer}: {visible}"),
+                    crate::i18n::Language::Chinese => format!("层 {layer}：{visible}"),
                 }
             })
             .unwrap_or_else(|| {
-                if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                    format!("Цвет слоя {layer}")
-                } else {
-                    format!("Layer {layer} color")
+                match self.app_settings.language {
+                    crate::i18n::Language::Russian => format!("Цвет слоя {layer}"),
+                    crate::i18n::Language::English => format!("Layer {layer} color"),
+                    crate::i18n::Language::Chinese => format!("层 {layer} 颜色"),
                 }
             })
     }

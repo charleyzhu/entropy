@@ -1222,6 +1222,14 @@ fn linux_close_to_tray_prompt_copy(
             "Keep running",
             "Cancel",
         ),
+        (crate::i18n::Language::Chinese, Some(true)) => (
+            "关闭 Entropy？",
+            "关闭 Entropy 后，文本扩展会继续通过 IBus 工作",
+            "记住我的选择",
+            "关闭",
+            "保持运行",
+            "取消",
+        ),
         (crate::i18n::Language::Russian, Some(false)) => (
             "Закрыть Entropy?",
             "Text Expander работает через IBus; фоновое окно Entropy его не заменяет",
@@ -1238,6 +1246,14 @@ fn linux_close_to_tray_prompt_copy(
             "Keep running",
             "Cancel",
         ),
+        (crate::i18n::Language::Chinese, Some(false)) => (
+            "关闭 Entropy？",
+            "文本扩展依赖 IBus；保留 Entropy 窗口并不能替代它",
+            "记住我的选择",
+            "关闭",
+            "保持运行",
+            "取消",
+        ),
         (crate::i18n::Language::Russian, None) => (
             "Закрыть Entropy?",
             "Синхронизация раскладки и live-данные остановятся, если закрыть Entropy",
@@ -1253,6 +1269,14 @@ fn linux_close_to_tray_prompt_copy(
             "Close",
             "Keep running",
             "Cancel",
+        ),
+        (crate::i18n::Language::Chinese, None) => (
+            "关闭 Entropy？",
+            "关闭 Entropy 后，布局同步与键盘实时数据将停止",
+            "记住我的选择",
+            "关闭",
+            "保持运行",
+            "取消",
         ),
     }
 }

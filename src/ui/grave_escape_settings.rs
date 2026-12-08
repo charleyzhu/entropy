@@ -87,17 +87,19 @@ impl EntropyApp {
                     ),
                     (
                         2,
-                        if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                            format!("{gui_name} отправляет Esc")
-                        } else {
-                            format!("{gui_name} forces Esc")
+                        match self.app_settings.language {
+                            crate::i18n::Language::Russian => format!("{gui_name} отправляет Esc"),
+                            crate::i18n::Language::English => format!("{gui_name} forces Esc"),
+                            crate::i18n::Language::Chinese => format!("{gui_name} 强制 Esc"),
                         },
-                        if matches!(self.app_settings.language, crate::i18n::Language::Russian) {
-                            format!("При удержании {gui_name} Grave Escape отправляет Esc вместо ` или ~")
-                        } else {
-                            format!(
+                        match self.app_settings.language {
+                            crate::i18n::Language::Russian => format!("При удержании {gui_name} Grave Escape отправляет Esc вместо ` или ~"),
+                            crate::i18n::Language::English => format!(
                                 "When {gui_name} is held, Grave Escape sends Esc instead of ` or ~"
-                            )
+                            ),
+                            crate::i18n::Language::Chinese => format!(
+                                "按住 {gui_name} 时，Grave Escape 发送 Esc 而不是 ` 或 ~"
+                            ),
                         },
                     ),
                     (
